@@ -62,3 +62,13 @@ function character_url(string $slug): string
 {
     return '/character.php?slug=' . urlencode($slug);
 }
+
+/**
+ * Letter shown when a character has no photo yet. Skips a leading article so
+ * "The Chef" and "The Ghost" don't both render as a featureless "T".
+ */
+function initial_for(string $name): string
+{
+    $name = preg_replace('/^(the|a|an)\s+/i', '', trim($name)) ?: $name;
+    return mb_strtoupper(mb_substr($name, 0, 1));
+}

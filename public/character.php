@@ -38,7 +38,7 @@ render_header($character['name'], $character['tagline']);
   <?php if ($character['photo']): ?>
     <img class="portrait large" src="/assets/img/<?= e($character['photo']) ?>" alt="<?= e($character['name']) ?>">
   <?php else: ?>
-    <div class="portrait large placeholder" aria-hidden="true"><?= e(mb_substr($character['name'], 0, 1)) ?></div>
+    <div class="portrait large placeholder" aria-hidden="true"><?= e(initial_for($character['name'])) ?></div>
   <?php endif; ?>
 
   <h1><?= e($character['name']) ?></h1>

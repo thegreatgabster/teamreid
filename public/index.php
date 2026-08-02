@@ -22,7 +22,7 @@ render_header('the crew', 'pick your fighter');
       <?php if ($c['photo']): ?>
         <img class="portrait" src="/assets/img/<?= e($c['photo']) ?>" alt="<?= e($c['name']) ?>">
       <?php else: ?>
-        <div class="portrait placeholder" aria-hidden="true"><?= e(mb_substr($c['name'], 0, 1)) ?></div>
+        <div class="portrait placeholder" aria-hidden="true"><?= e(initial_for($c['name'])) ?></div>
       <?php endif; ?>
       <h2><?= e($c['name']) ?></h2>
       <?php if ($c['tagline']): ?><p class="tagline"><?= e($c['tagline']) ?></p><?php endif; ?>
