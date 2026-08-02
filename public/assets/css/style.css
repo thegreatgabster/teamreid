@@ -1,0 +1,201 @@
+/* teamreid.com — one stylesheet, no framework, no CDN. */
+
+:root {
+  --bg: #12121a;
+  --panel: #1c1c28;
+  --panel-hi: #262636;
+  --ink: #ecebf5;
+  --muted: #8f8da8;
+  --accent: #ffb703;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 1.25rem 4rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 ui-sans-serif, -apple-system, "Helvetica Neue", sans-serif;
+}
+
+main { max-width: 900px; margin: 0 auto; }
+a { color: inherit; }
+
+/* ---- header ---- */
+
+.site-header {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.5rem 0 2rem;
+  text-align: center;
+}
+
+.wordmark {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.wordmark span { color: var(--accent); }
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---- character grid ---- */
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.card a {
+  display: block;
+  padding: 1.25rem;
+  background: var(--panel);
+  border-radius: var(--radius);
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.card a:hover { background: var(--panel-hi); transform: translateY(-3px); }
+
+.card h2 { margin: 0.75rem 0 0.15rem; font-size: 1.1rem; }
+
+.tagline { margin: 0; color: var(--accent); font-size: 0.9rem; }
+.counts  { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.8rem; }
+
+/* ---- portraits ---- */
+
+.portrait {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto;
+  display: block;
+}
+.portrait.large { width: 160px; height: 160px; }
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--panel-hi);
+  color: var(--accent);
+  font-size: 2.75rem;
+  font-weight: 800;
+}
+.portrait.large.placeholder { font-size: 4rem; }
+
+/* ---- profile ---- */
+
+.profile { text-align: center; }
+.profile h1 { margin: 1rem 0 0.5rem; font-size: 2rem; }
+.bio { max-width: 34rem; margin: 0 auto; color: var(--muted); }
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+}
+
+.react {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.react:hover { background: var(--panel-hi); border-color: var(--accent); }
+.react .n { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+/* ---- quotes ---- */
+
+.quotes { margin-top: 3rem; }
+.quotes h2 { font-size: 1.1rem; text-transform: lowercase; letter-spacing: 0.08em; color: var(--muted); }
+
+.quotes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+
+.quotes li {
+  background: var(--panel);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1rem 1.25rem;
+}
+
+blockquote { margin: 0; font-size: 1.05rem; }
+cite { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.8rem; font-style: normal; }
+
+/* ---- forms ---- */
+
+.add-quote {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.add-quote label { display: grid; gap: 0.35rem; color: var(--muted); font-size: 0.85rem; }
+
+.add-quote textarea,
+.add-quote input[type="text"] {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid #33334a;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+.add-quote textarea:focus,
+.add-quote input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.add-quote button {
+  justify-self: start;
+  padding: 0.55rem 1.4rem;
+  background: var(--accent);
+  color: #1a1206;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---- misc ---- */
+
+.empty { color: var(--muted); }
+.back { margin-top: 2.5rem; }
+.back a { color: var(--muted); text-decoration: none; }
+.back a:hover { color: var(--accent); }
+
+.site-footer {
+  max-width: 900px;
+  margin: 3rem auto 0;
+  text-align: center;
+  color: #55536b;
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
