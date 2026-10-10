@@ -3,30 +3,28 @@
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE characters (
+-- Everyone who can post or vote. Picked from cards; "add yourself" inserts here.
+CREATE TABLE people (
   id         INTEGER PRIMARY KEY,
-  slug       TEXT NOT NULL UNIQUE,        -- url-safe id, e.g. "big-mike"
-  name       TEXT NOT NULL,
-  tagline    TEXT,                        -- one-liner under the name
-  bio        TEXT,
-  photo      TEXT,                        -- filename inside public/assets/img/
+  name       TEXT NOT NULL UNIQUE COLLATE NOCASE,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE quotes (
-  id           INTEGER PRIMARY KEY,
-  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
-  body         TEXT NOT NULL,
-  submitted_by TEXT,
-  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+-- A quote (body) or a photo (filename in public/uploads/).
+CREATE TABLE posts (
+  id         INTEGER PRIMARY KEY,
+  author_id  INTEGER NOT NULL REFERENCES people(id),
+  said_by_id INTEGER REFERENCES people(id),   -- who said the quote, if anyone
+  body       TEXT,
+  photo      TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  CHECK (body IS NOT NULL OR photo IS NOT NULL)
 );
 
-CREATE TABLE reactions (
-  id           INTEGER PRIMARY KEY,
-  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
-  emoji        TEXT NOT NULL,
-  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+-- One upvote per person per post; the primary key enforces it.
+CREATE TABLE votes (
+  post_id    INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  person_id  INTEGER NOT NULL REFERENCES people(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (post_id, person_id)
 );
-
-CREATE INDEX idx_quotes_character    ON quotes(character_id);
-CREATE INDEX idx_reactions_character ON reactions(character_id);

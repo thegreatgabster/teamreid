@@ -22,4 +22,4 @@ sqlite3 "$DB" < "$ROOT/db/seed.sql"
 chmod 664 "$DB"
 
 echo "Built $DB"
-sqlite3 "$DB" "SELECT COUNT(*) || ' characters, ' || (SELECT COUNT(*) FROM quotes) || ' quotes' FROM characters;"
+sqlite3 "$DB" "SELECT COUNT(*) || ' people' FROM people;"
