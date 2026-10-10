@@ -55,14 +55,40 @@ function post_exists(int $id): bool
     return (bool) $stmt->fetchColumn();
 }
 
-/** Tap once to upvote, again to take it back. */
-function toggle_vote(int $postId, int $personId): void
+/**
+ * Tap once to upvote, again to take it back. One vote per device; the name is
+ * attached when this device has posted before.
+ */
+function toggle_vote(int $postId, string $device, ?int $personId): void
 {
-    $delete = db()->prepare('DELETE FROM votes WHERE post_id = ? AND person_id = ?');
-    $delete->execute([$postId, $personId]);
-    if ($delete->rowCount() === 0) {
-        db()->prepare('INSERT INTO votes (post_id, person_id) VALUES (?, ?)')->execute([$postId, $personId]);
+    if ($personId !== null) {
+        // Votes from before device tracking belong to whoever cast them by name.
+        db()->prepare("UPDATE OR IGNORE votes SET device_hash = ? WHERE post_id = ? AND device_hash = 'legacy-' || ?")
+            ->execute([$device, $postId, $personId]);
     }
+    $delete = db()->prepare('DELETE FROM votes WHERE post_id = ? AND device_hash = ?');
+    $delete->execute([$postId, $device]);
+    if ($delete->rowCount() === 0) {
+        db()->prepare('INSERT INTO votes (post_id, device_hash, person_id) VALUES (?, ?, ?)')
+            ->execute([$postId, $device, $personId]);
+    }
+}
+
+/** Delete a post if this device made it. Returns false if it didn't. */
+function delete_own_post(int $postId, ?string $device): bool
+{
+    $stmt = db()->prepare('SELECT photo FROM posts WHERE id = ? AND owner_hash = ?');
+    $stmt->execute([$postId, $device]);
+    $post = $stmt->fetch();
+    if ($post === false) {
+        return false;
+    }
+    db()->prepare('DELETE FROM posts WHERE id = ?')->execute([$postId]); // votes go with it (ON DELETE CASCADE)
+    $file = UPLOAD_DIR . '/' . basename((string) $post['photo']);
+    if ($post['photo'] !== null && is_file($file)) {
+        unlink($file);
+    }
+    return true;
 }
 
 /**
@@ -81,12 +107,14 @@ function rank_score(int $votes, string $createdAt): float
  */
 function feed(?int $me): array
 {
+    $device = device_hash();
     $stmt = db()->prepare(
-        'SELECT p.id, p.body, p.photo, p.created_at,
+        "SELECT p.id, p.body, p.photo, p.created_at,
                 a.name AS author, s.name AS said_by,
-                COUNT(v.person_id)           AS votes,
-                GROUP_CONCAT(vp.name, \', \') AS voters,
-                MAX(v.person_id = :me)       AS mine
+                p.owner_hash IS NOT NULL AND p.owner_hash = :owner     AS owner,
+                COUNT(v.device_hash)                                    AS votes,
+                GROUP_CONCAT(vp.name, char(31))                         AS voters,
+                MAX(v.device_hash IN (:device, 'legacy-' || :me))       AS mine
          FROM posts p
          JOIN people a       ON a.id = p.author_id
          LEFT JOIN people s  ON s.id = p.said_by_id
@@ -94,10 +122,14 @@ function feed(?int $me): array
          LEFT JOIN people vp ON vp.id = v.person_id
          GROUP BY p.id
          ORDER BY p.id DESC
-         LIMIT 200'
+         LIMIT 200"
     );
-    $stmt->execute(['me' => $me]);
+    $stmt->execute(['owner' => $device, 'device' => $device, 'me' => $me]);
     $posts = $stmt->fetchAll();
+    foreach ($posts as &$p) {
+        $p['voters'] = $p['voters'] === null ? [] : explode("\x1F", $p['voters']);
+    }
+    unset($p);
 
     $weekAgo = time() - 7 * 86400;
     $featured = null;

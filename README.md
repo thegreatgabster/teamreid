@@ -97,8 +97,11 @@ itself looks writable.
 
 - **Post**: a quote (optionally "who said it") or a photo. You pick who you are on the post screen; the
   phone remembers it in a cookie. That is a convenience, not a login.
-- **Upvote**: one per person per post; tap again to take it back. First upvote with no remembered
-  name asks who you are.
+- **Upvote**: one per device per post; tap again to take it back. Never asks who you are; the voter's
+  name shows if that device has posted before.
+- **Delete**: only the device that made a post sees its Delete button. Each browser gets a random secret
+  cookie; posts store only its sha256 hash. Older posts (and lost cookies) need the manual route:
+  `sqlite3 data/teamreid.sqlite "PRAGMA foreign_keys=ON; DELETE FROM posts WHERE id = N;"`
 - **Ranking**: `(upvotes + 1) / (days_old + 1)^1.5` — votes push up, age pulls down.
 - **Quote of the week**: the most-upvoted post from the last 7 days, pinned on top.
 

@@ -28,8 +28,8 @@ if ($body === null && $photo === null) {
     redirect_to('/post.php?error=empty');
 }
 
-db()->prepare('INSERT INTO posts (author_id, said_by_id, body, photo) VALUES (?, ?, ?, ?)')
-    ->execute([$authorId, $saidBy, $body, $photo]);
+db()->prepare('INSERT INTO posts (author_id, said_by_id, body, photo, owner_hash) VALUES (?, ?, ?, ?, ?)')
+    ->execute([$authorId, $saidBy, $body, $photo, device_hash(create: true)]);
 
 remember_person($authorId);
 redirect_to('/');

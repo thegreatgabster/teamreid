@@ -122,6 +122,16 @@ button { font: inherit; cursor: pointer; }
 }
 .vote.on { background: var(--accent); border-color: var(--accent); color: #FFF; }
 
+.delete {
+  height: 36px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: #B3261E;
+  font-size: 15px;
+}
+.who { flex: 1; }
+
 .voters {
   margin: 0;
   padding-top: 10px;

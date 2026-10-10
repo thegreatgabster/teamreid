@@ -7,6 +7,7 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const PHOTO_TYPES     = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
 const UPLOAD_DIR      = __DIR__ . '/../public/uploads';
 const ME_COOKIE       = 'me';
+const DEVICE_COOKIE   = 'device';
 
 /** Escape anything before it touches HTML. Use this on every echoed value. */
 function e(?string $value): string
@@ -73,7 +74,31 @@ function cookie_person_id(): ?int
 
 function remember_person(int $id): void
 {
-    setcookie(ME_COOKIE, (string) $id, [
+    set_long_cookie(ME_COOKIE, (string) $id);
+}
+
+/**
+ * This browser's secret, as a sha256 hash. The secret lives only in the
+ * browser's cookie; the database only ever sees the hash. Pass $create to
+ * issue a secret if the browser doesn't have one yet.
+ */
+function device_hash(bool $create = false): ?string
+{
+    $secret = $_COOKIE[DEVICE_COOKIE] ?? '';
+    if (!is_string($secret) || !preg_match('/^[0-9a-f]{64}$/', $secret)) {
+        if (!$create) {
+            return null;
+        }
+        $secret = bin2hex(random_bytes(32));
+        set_long_cookie(DEVICE_COOKIE, $secret);
+        $_COOKIE[DEVICE_COOKIE] = $secret;
+    }
+    return hash('sha256', $secret);
+}
+
+function set_long_cookie(string $name, string $value): void
+{
+    setcookie($name, $value, [
         'expires'  => time() + 5 * 365 * 86400,
         'path'     => '/',
         'httponly' => true,
