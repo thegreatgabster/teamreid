@@ -207,7 +207,6 @@ input[type="file"] { padding: 14px 16px; border-radius: 14px; background: var(--
 
 .photo-only { display: none; }
 .compose:has([name="kind"][value="photo"]:checked) .photo-only { display: flex; }
-.compose:has([name="kind"][value="photo"]:checked) .quote-only { display: none; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
