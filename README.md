@@ -1,12 +1,14 @@
 # teamreid.com
 
-A small site for the friend group. Apache + PHP + SQLite, served from a Mac mini on the LAN.
+A tiny social feed for the friend group: post a quote or a photo, upvote the best ones.
+Apache + PHP + SQLite, served from a Mac mini on the home network. No frameworks.
 
 ## Layout
 
 ```
 public/     DocumentRoot — the only web-reachable directory
-src/        db.php (PDO helper), helpers.php (escaping/CSRF), layout.php
+  uploads/  posted photos (gitignored, PHP disabled here)
+src/        db.php (PDO helper), helpers.php (escaping/CSRF/uploads), feed.php (queries, ranking), layout.php
 db/         schema.sql, seed.sql
 data/       SQLite database — outside the webroot on purpose
 config/     Apache vhost, Include'd from httpd.conf
@@ -63,15 +65,20 @@ sudo chgrp -R _www data && chmod -R 775 data
 Forgetting this produces `attempt to write a readonly database` even though the file
 itself looks writable.
 
-## Adding a character
+## How the feed works
 
-```sql
-INSERT INTO characters (slug, name, tagline, bio, photo)
-VALUES ('slug-here', 'Name', 'One-liner', 'Longer bio', 'photo.jpg');
+- **Post**: a quote (optionally "who said it") or a photo. You pick who you are on the post screen; the
+  phone remembers it in a cookie. That is a convenience, not a login.
+- **Upvote**: one per person per post; tap again to take it back. First upvote with no remembered
+  name asks who you are.
+- **Ranking**: `(upvotes + 1) / (days_old + 1)^1.5` — votes push up, age pulls down.
+- **Quote of the week**: the most-upvoted post from the last 7 days, pinned on top.
+
+Photos need Apache to write `public/uploads/`:
+
+```bash
+sudo chgrp _www public/uploads && chmod 775 public/uploads
 ```
-
-Drop the photo in `public/assets/img/`. `photo` is just the filename. Leave it `NULL` and
-the site renders an initial instead. Photos are gitignored — real people.
 
 ## House rules for the code
 
@@ -80,13 +87,12 @@ the site renders an initial instead. Photos are gitignored — real people.
   output, not the other way round.
 - Mutations are POST-only, CSRF-checked, and redirect afterwards so refresh doesn't
   resubmit.
-- Reaction emoji are whitelisted in `src/helpers.php`.
+- Uploads are checked by file content, renamed randomly, and served from a folder where PHP is off.
 
 ## Still to do
 
-- Register teamreid.com
+- Pick a domain — teamreid.com is already owned by someone else
 - DDNS for the changing home IP
 - Port forward 80/443 to this Mac
 - Let's Encrypt via certbot — check first whether the ISP blocks inbound port 80; if so
   use the DNS-01 challenge instead
-- Set `display_errors = Off` in php.ini before going public

@@ -1,41 +1,26 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/src/db.php';
+require_once dirname(__DIR__) . '/src/feed.php';
 require_once dirname(__DIR__) . '/src/layout.php';
 
-$characters = db()->query(
-    'SELECT c.slug, c.name, c.tagline, c.photo,
-            (SELECT COUNT(*) FROM quotes    q WHERE q.character_id = c.id) AS quote_count,
-            (SELECT COUNT(*) FROM reactions r WHERE r.character_id = c.id) AS reaction_count
-     FROM characters c
-     ORDER BY c.name'
-)->fetchAll();
+[$featured, $posts] = feed(current_person_id());
 
-render_header('the crew', 'pick your fighter');
+render_header("team reid's feed");
 ?>
+<header class="top">
+  <div>
+    <p class="eyebrow"><?= e(date('l')) ?></p>
+    <h1>team reid's feed</h1>
+  </div>
+  <a class="fab" href="/post.php" aria-label="new post"><?= ICON_PLUS ?></a>
+</header>
 
-<ul class="grid">
-<?php foreach ($characters as $c): ?>
-  <li class="card">
-    <a href="<?= e(character_url($c['slug'])) ?>">
-      <?php if ($c['photo']): ?>
-        <img class="portrait" src="/assets/img/<?= e($c['photo']) ?>" alt="<?= e($c['name']) ?>">
-      <?php else: ?>
-        <div class="portrait placeholder" aria-hidden="true"><?= e(initial_for($c['name'])) ?></div>
-      <?php endif; ?>
-      <h2><?= e($c['name']) ?></h2>
-      <?php if ($c['tagline']): ?><p class="tagline"><?= e($c['tagline']) ?></p><?php endif; ?>
-      <p class="counts">
-        <?= (int) $c['quote_count'] ?> quotes · <?= (int) $c['reaction_count'] ?> reactions
-      </p>
-    </a>
-  </li>
-<?php endforeach; ?>
-</ul>
+<?php if ($featured !== null) render_post($featured, true); ?>
+<?php foreach ($posts as $p) render_post($p); ?>
 
-<?php if (!$characters): ?>
-  <p class="empty">No characters yet. Add some rows to <code>characters</code>.</p>
+<?php if ($featured === null && !$posts): ?>
+  <p class="empty">nothing yet. tap + to post the first one.</p>
 <?php endif; ?>
 
 <?php render_footer(); ?>

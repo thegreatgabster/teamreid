@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 
-const MAX_QUOTE_LENGTH  = 500;
-const MAX_AUTHOR_LENGTH = 40;
-
-/** The emoji react.php will accept. Anything else is dropped. */
-const ALLOWED_EMOJI = ['🔥', '💀', '😂', '🫡', '🐐'];
+const MAX_BODY_LENGTH = 500;
+const MAX_NAME_LENGTH = 30;
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const PHOTO_TYPES     = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+const UPLOAD_DIR      = __DIR__ . '/../public/uploads';
+const ME_COOKIE       = 'me';
 
 /** Escape anything before it touches HTML. Use this on every echoed value. */
 function e(?string $value): string
@@ -30,6 +31,11 @@ function csrf_token(): string
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
 }
 
 /** Reject anything that isn't a POST carrying our token. Exits on failure. */
@@ -58,17 +64,57 @@ function redirect_to(string $path): never
     exit;
 }
 
-function character_url(string $slug): string
+/** Who this browser picked last time. A remembered choice, not a login. */
+function cookie_person_id(): ?int
 {
-    return '/character.php?slug=' . urlencode($slug);
+    $id = filter_var($_COOKIE[ME_COOKIE] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    return $id === false ? null : $id;
+}
+
+function remember_person(int $id): void
+{
+    setcookie(ME_COOKIE, (string) $id, [
+        'expires'  => time() + 5 * 365 * 86400,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+/** "just now", "5m", "3h", "yesterday", "4d". Timestamps are stored in UTC. */
+function time_ago(string $utc): string
+{
+    $s = time() - strtotime($utc . ' UTC');
+    return match (true) {
+        $s < 60     => 'just now',
+        $s < 3600   => intdiv($s, 60) . 'm',
+        $s < 86400  => intdiv($s, 3600) . 'h',
+        $s < 172800 => 'yesterday',
+        default     => intdiv($s, 86400) . 'd',
+    };
 }
 
 /**
- * Letter shown when a character has no photo yet. Skips a leading article so
- * "The Chef" and "The Ghost" don't both render as a featureless "T".
+ * Validate and store an uploaded photo. Returns its new filename, or null if
+ * none was sent. The type is read from the file's bytes, never its name, and
+ * the stored name is random with an extension we choose.
  */
-function initial_for(string $name): string
+function save_photo(?array $file): ?string
 {
-    $name = preg_replace('/^(the|a|an)\s+/i', '', trim($name)) ?: $name;
-    return mb_strtoupper(mb_substr($name, 0, 1));
+    if ($file === null || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > MAX_PHOTO_BYTES) {
+        throw new RuntimeException('upload failed or too large');
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $ext  = PHOTO_TYPES[$mime] ?? throw new RuntimeException("unsupported type $mime");
+    if (getimagesize($file['tmp_name']) === false) {
+        throw new RuntimeException('not a readable image');
+    }
+    $name = bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!move_uploaded_file($file['tmp_name'], UPLOAD_DIR . '/' . $name)) {
+        throw new RuntimeException('could not save upload');
+    }
+    return $name;
 }

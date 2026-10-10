@@ -3,8 +3,8 @@ data/*.sqlite
 data/*.sqlite-wal
 data/*.sqlite-shm
 
-# Friend photos — real people, keep them out of the repo
-public/assets/img/*
-!public/assets/img/.gitkeep
+# Uploaded photos — real people, keep them out of the repo
+public/uploads/*
+!public/uploads/.gitkeep
 
 .DS_Store
