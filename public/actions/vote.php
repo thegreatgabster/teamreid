@@ -11,7 +11,5 @@ if (!post_exists($postId)) {
     exit('No such post');
 }
 
-$me = current_person_id() ?? redirect_to('/me.php?vote=' . $postId);
-
-toggle_vote($postId, $me);
+toggle_vote($postId, device_hash(create: true), current_person_id());
 redirect_to('/#post-' . $postId);

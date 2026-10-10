@@ -47,13 +47,20 @@ function render_post(array $p, bool $featured = false): void
       <span class="name"><?= e($name) ?></span>
       <span class="sub"><?= e($sub) ?></span>
     </div>
+    <?php if ($p['owner']): ?>
+    <form method="post" action="/actions/delete.php" onsubmit="return confirm('Delete this post?')">
+      <?= csrf_field() ?>
+      <input type="hidden" name="post_id" value="<?= (int) $p['id'] ?>">
+      <button class="delete">Delete</button>
+    </form>
+    <?php endif; ?>
     <form method="post" action="/actions/vote.php">
       <?= csrf_field() ?>
       <input type="hidden" name="post_id" value="<?= (int) $p['id'] ?>">
       <button class="vote<?= $p['mine'] ? ' on' : '' ?>" aria-pressed="<?= $p['mine'] ? 'true' : 'false' ?>" aria-label="upvote (<?= (int) $p['votes'] ?>)"><?= ICON_UP ?><?= (int) $p['votes'] ?></button>
     </form>
   </div>
-  <?php if ($p['voters'] !== null): ?><p class="voters">upvoted by <?= e($p['voters']) ?></p><?php endif; ?>
+  <?php if ($p['voters']): ?><p class="voters">upvoted by <?= e(implode(', ', $p['voters'])) ?><?= $p['votes'] > count($p['voters']) ? ' + ' . ($p['votes'] - count($p['voters'])) . ' more' : '' ?></p><?php endif; ?>
 </article>
 <?php
 }
