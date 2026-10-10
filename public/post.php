@@ -30,17 +30,17 @@ render_header('new post');
     <label><input type="radio" name="kind" value="photo">Photo</label>
   </div>
 
-  <div class="field quote-only">
-    <label class="label" for="body">What was said</label>
-    <textarea id="body" name="body" maxlength="<?= MAX_BODY_LENGTH ?>" placeholder="Type the quote…"></textarea>
-  </div>
-
   <div class="field photo-only">
     <label class="label" for="photo">Photo</label>
     <input id="photo" type="file" name="photo" accept="<?= e(implode(',', array_keys(PHOTO_TYPES))) ?>">
   </div>
 
-  <fieldset class="field quote-only">
+  <div class="field">
+    <label class="label" for="body">What was said</label>
+    <textarea id="body" name="body" maxlength="<?= MAX_BODY_LENGTH ?>" placeholder="Type the quote…"></textarea>
+  </div>
+
+  <fieldset class="field">
     <legend class="label">Who said it</legend>
     <div class="chips">
       <?php foreach ($people as $p): ?>

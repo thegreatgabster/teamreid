@@ -39,7 +39,7 @@ function render_post(array $p, bool $featured = false): void
     $sub  = ($p['said_by'] !== null ? 'posted by ' . $p['author'] . ' · ' : '') . time_ago($p['created_at']);
     ?>
 <article class="post<?= $featured ? ' featured' : '' ?>" id="post-<?= (int) $p['id'] ?>">
-  <?php if ($featured): ?><p class="badge"><?= ICON_CROWN ?> Quote of the week</p><?php endif; ?>
+  <?php if ($featured): ?><p class="badge"><?= ICON_CROWN ?> <?= $p['photo'] !== null ? 'Photo' : 'Quote' ?> of the week</p><?php endif; ?>
   <?php if ($p['photo'] !== null): ?><img class="photo" src="/uploads/<?= e($p['photo']) ?>" alt="photo from <?= e($p['author']) ?>" loading="lazy"><?php endif; ?>
   <?php if ($p['body'] !== null): ?><p class="quote">“<?= e($p['body']) ?>”</p><?php endif; ?>
   <div class="meta">

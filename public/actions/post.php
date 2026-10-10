@@ -8,7 +8,7 @@ require_post_with_csrf();
 $authorId = person_from_form() ?? redirect_to('/post.php?error=who');
 $isPhoto  = ($_POST['kind'] ?? '') === 'photo';
 
-$body = $saidBy = $photo = null;
+$photo = null;
 if ($isPhoto) {
     try {
         $photo = save_photo($_FILES['photo'] ?? null);
@@ -16,12 +16,13 @@ if ($isPhoto) {
         error_log('teamreid upload rejected: ' . $ex->getMessage());
         redirect_to('/post.php?error=photo');
     }
-} else {
-    $text = trim((string) ($_POST['body'] ?? ''));
-    $body = $text === '' ? null : mb_substr($text, 0, MAX_BODY_LENGTH);
-    $said = (int) ($_POST['said_by'] ?? 0);
-    $saidBy = person_exists($said) ? $said : null;
 }
+
+// A quote works on its own or as a photo's caption.
+$text   = trim((string) ($_POST['body'] ?? ''));
+$body   = $text === '' ? null : mb_substr($text, 0, MAX_BODY_LENGTH);
+$said   = (int) ($_POST['said_by'] ?? 0);
+$saidBy = $body !== null && person_exists($said) ? $said : null;
 
 if ($body === null && $photo === null) {
     redirect_to('/post.php?error=empty');
