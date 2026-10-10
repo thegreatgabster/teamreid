@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs bin/autopull.sh every 60 seconds as Gabe, so git uses his GitHub login.
+  Install (once):
+    cp ~/teamreid/config/com.teamreid.autopull.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.teamreid.autopull.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.teamreid.autopull</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/gkh/teamreid/bin/autopull.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- git finds gh (the credential helper) here -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>60</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/Users/gkh/Library/Logs/teamreid-autopull.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gkh/Library/Logs/teamreid-autopull.log</string>
+</dict>
+</plist>
