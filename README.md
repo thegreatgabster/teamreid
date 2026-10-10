@@ -9,10 +9,10 @@ Apache + PHP + SQLite, served from a Mac mini on the home network. No frameworks
 public/     DocumentRoot — the only web-reachable directory
   uploads/  posted photos (gitignored, PHP disabled here)
 src/        db.php (PDO helper), helpers.php (escaping/CSRF/uploads), feed.php (queries, ranking), layout.php
-db/         schema.sql, seed.sql
+db/         migrations/ — numbered schema changes, applied automatically
 data/       SQLite database — outside the webroot on purpose
 config/     Apache vhost, Include'd from httpd.conf
-bin/        init-db.sh
+bin/        autopull.sh (deploy), reset-db.sh
 ```
 
 The database lives in `data/`, a sibling of `public/`, so it can't be fetched over HTTP
@@ -47,12 +47,40 @@ Two places:
   Original saved as `httpd.conf.orig`.
 - `config/teamreid.conf` — the vhost. Lives here so it's version-controlled with the site.
 
-## Database
+## Deploying
+
+Merge a PR on GitHub. That's it: a background job on the Mac pulls `main` every minute,
+and the next page load applies any new database migrations.
+
+```
+merge PR ──▶ bin/autopull.sh pulls main (≤ 60 s) ──▶ next page load runs new db/migrations/*.sql ──▶ live
+```
+
+Install the job once:
 
 ```bash
-bin/init-db.sh            # build it (refuses to clobber)
-bin/init-db.sh --force    # wipe and rebuild from schema.sql + seed.sql
-sqlite3 data/teamreid.sqlite
+cp ~/teamreid/config/com.teamreid.autopull.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.teamreid.autopull.plist
+```
+
+| | |
+|---|---|
+| Deploy log | `tail ~/Library/Logs/teamreid-autopull.log` |
+| Pause deploys | `launchctl bootout gui/$(id -u)/com.teamreid.autopull` |
+| Preview a branch | `git checkout <branch>` — auto-pull skips anything but `main` |
+
+Only a change to `config/teamreid.conf` still needs a manual `sudo brew services restart httpd`;
+the PR will say so.
+
+## Database
+
+Created automatically on first page load. Schema changes are numbered files in
+`db/migrations/`. The database records the last one it ran in `PRAGMA user_version`, and
+`src/db.php` runs any newer files once, in order, in one transaction.
+
+```bash
+sqlite3 data/teamreid.sqlite "PRAGMA user_version"   # which migration it's on
+bin/reset-db.sh                                      # wipe everything; rebuilt on next load
 ```
 
 Apache runs as `_www` and needs write access to the **directory**, not just the file —

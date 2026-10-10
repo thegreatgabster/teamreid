@@ -1,4 +1,4 @@
-# SQLite database is runtime state, not source. Rebuild it with bin/init-db.sh
+# SQLite database is runtime state, not source. Built automatically from db/migrations/
 data/*.sqlite
 data/*.sqlite-wal
 data/*.sqlite-shm
